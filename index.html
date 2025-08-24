@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+  
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f44336">
+
+<title>To-Do List</title>
+<style>
+body {
+  margin: 0;
+  min-width: 250px;
+  font-family: Arial, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul li {
+  position: relative;
+  padding: 12px 8px 12px 40px;
+  list-style-type: none;
+  background: #eee;
+  font-size: 18px;
+  transition: 0.2s;
+  user-select: none;
+}
+
+ul li:nth-child(odd) {
+  background: #f9f9f9;
+}
+
+ul li:hover {
+  background: #ddd;
+}
+
+ul li.checked {
+  background: #888;
+  color: #fff;
+  text-decoration: line-through;
+}
+
+ul li.checked::before {
+  content: '';
+  position: absolute;
+  border-color: #fff;
+  border-style: solid;
+  border-width: 0 2px 2px 0;
+  top: 10px;
+  left: 16px;
+  transform: rotate(45deg);
+  height: 15px;
+  width: 7px;
+}
+
+.button-group {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+}
+
+.button-group button {
+  margin-left: 5px;
+  padding: 5px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  border-radius: 3px;
+}
+
+.editBtn {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.deleteBtn {
+  background-color: #f44336;
+  color: white;
+}
+
+.header {
+  background-color: #f44336;
+  padding: 30px 40px;
+  color: white;
+  text-align: center;
+}
+
+.header:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+input[type="text"] {
+  width: 75%;
+  padding: 10px;
+  float: left;
+  font-size: 16px;
+}
+
+.addBtn {
+  padding: 10px;
+  width: 25%;
+  background: #d9d9d9;
+  color: #555;
+  float: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.addBtn:hover {
+  background-color: #bbb;
+}
+
+.filters {
+  padding: 15px;
+  text-align: center;
+}
+
+.filters button {
+  margin: 5px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.search-container {
+  padding: 0 20px 10px;
+  text-align: center;
+}
+
+.search-container input {
+  width: 60%;
+  padding: 8px;
+  font-size: 16px;
+}
+
+.toggle-container {
+  text-align: center;
+  margin: 10px 0;
+}
+
+/* Toggle Switch Styling */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 120px;
+  height: 34px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  color: black;
+  transition: 0.4s;
+  border-radius: 34px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #4CAF50;
+  color: white;
+}
+
+input:checked + .slider:before {
+  transform: translateX(86px);
+}
+
+/* Dark mode styles */
+body.dark-mode {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+body.dark-mode .header {
+  background-color: #222;
+}
+
+body.dark-mode ul li {
+  background-color: #333;
+  color: #e0e0e0;
+}
+
+body.dark-mode ul li:nth-child(odd) {
+  background-color: #2a2a2a;
+}
+
+body.dark-mode ul li:hover {
+  background-color: #444;
+}
+
+body.dark-mode ul li.checked {
+  background-color: #555;
+  color: #ccc;
+}
+
+body.dark-mode .addBtn,
+body.dark-mode input[type="text"],
+body.dark-mode .search-container input,
+body.dark-mode .filters button {
+  background-color: #2c2c2c;
+  color: #ddd;
+}
+
+body.dark-mode .addBtn:hover {
+  background-color: #444;
+}
+</style>
+</head>
+<body>
+
+<div id="myDIV" class="header">
+  <h2>My To Do List</h2>
+  <input type="text" id="myInput" placeholder="Title...">
+  <span onclick="newElement()" class="addBtn">Add</span>
+</div>
+
+<!-- 🔄 Updated Toggle Switch -->
+<div class="toggle-container">
+  <label class="switch">
+    <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+    <span class="slider" id="toggleLabel">Dark Mode</span>
+  </label>
+</div>
+
+<div class="search-container">
+  <input type="text" id="searchInput" placeholder="Search tasks..." onkeyup="filterTasks()">
+</div>
+
+<div class="filters">
+  <button onclick="setFilter('all')">All</button>
+  <button onclick="setFilter('completed')">Completed</button>
+  <button onclick="setFilter('pending')">Pending</button>
+</div>
+
+<ul id="myUL"></ul>
+
+<script>
+let tasks = [];
+let currentFilter = 'all';
+
+function saveTasks() {
+  localStorage.setItem('todoTasks', JSON.stringify(tasks));
+}
+
+function loadTasks() {
+  const data = localStorage.getItem('todoTasks');
+  if (data) {
+    tasks = JSON.parse(data);
+    renderAllTasks();
+  }
+}
+
+function renderAllTasks() {
+  document.getElementById("myUL").innerHTML = "";
+  tasks.forEach((task, index) => renderTask(task.text, task.checked, index));
+}
+
+function renderTask(text, checked = false, index = tasks.length - 1) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  if (checked) li.classList.add("checked");
+  li.dataset.index = index;
+
+  const buttonGroup = document.createElement('div');
+  buttonGroup.className = 'button-group';
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'Edit';
+  editBtn.className = 'editBtn';
+  editBtn.onclick = function () {
+    const newText = prompt("Edit task:", text);
+    if (newText) {
+      tasks[index].text = newText;
+      saveTasks();
+      renderAllTasks();
+      filterTasks();
+    }
+  };
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.textContent = 'Delete';
+  deleteBtn.className = 'deleteBtn';
+  deleteBtn.onclick = function () {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderAllTasks();
+    filterTasks();
+  };
+
+  buttonGroup.appendChild(editBtn);
+  buttonGroup.appendChild(deleteBtn);
+  li.appendChild(buttonGroup);
+
+  li.addEventListener('click', function(e) {
+    if (e.target.tagName === 'LI') {
+      li.classList.toggle('checked');
+      tasks[index].checked = li.classList.contains('checked');
+      saveTasks();
+      filterTasks();
+    }
+  });
+
+  document.getElementById("myUL").appendChild(li);
+}
+
+function newElement() {
+  const input = document.getElementById("myInput");
+  const text = input.value.trim();
+  if (text === '') {
+    alert("You must write something!");
+    return;
+  }
+  tasks.push({ text: text, checked: false });
+  saveTasks();
+  renderAllTasks();
+  filterTasks();
+  input.value = "";
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  filterTasks();
+}
+
+function filterTasks() {
+  const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+  const listItems = document.querySelectorAll("#myUL li");
+
+  listItems.forEach(li => {
+    const index = parseInt(li.dataset.index);
+    const task = tasks[index];
+    const matchesFilter =
+      currentFilter === 'all' ||
+      (currentFilter === 'completed' && task.checked) ||
+      (currentFilter === 'pending' && !task.checked);
+    const matchesSearch = task.text.toLowerCase().includes(searchTerm);
+
+    li.style.display = (matchesFilter && matchesSearch) ? "" : "none";
+  });
+}
+
+// ✅ Updated Dark Mode toggle function
+function toggleDarkMode() {
+  const body = document.body;
+  const isDark = body.classList.toggle("dark-mode");
+  const toggleLabel = document.getElementById("toggleLabel");
+
+  document.getElementById("darkModeToggle").checked = isDark;
+  toggleLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+  localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+}
+
+// ✅ On load: apply saved theme & update label
+function loadDarkMode() {
+  const mode = localStorage.getItem("darkMode");
+  const isDark = mode === "enabled";
+  document.body.classList.toggle("dark-mode", isDark);
+  document.getElementById("darkModeToggle").checked = isDark;
+  document.getElementById("toggleLabel").textContent = isDark ? "Light Mode" : "Dark Mode";
+}
+
+loadDarkMode();
+loadTasks();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function(registration) {
+        console.log('✅ Service Worker registered with scope:', registration.scope);
+      }).catch(function(error) {
+        console.log('❌ Service Worker registration failed:', error);
+      });
+  }
+</script>
+
+
+</body>
+</html>
